@@ -126,16 +126,15 @@ function taskRow(t) {
   return li;
 }
 
-function renderPin(url) {
+function fullUrl(url) {
+  return /^https?:\/\//i.test(url) ? url : 'https://' + url;
+}
+
+function updatePinLink(url) {
   const link = $('pinLink');
   const empty = $('pinEmpty');
-  if (url && /^https?:\/\//i.test(url)) {
-    link.href = url;
-    link.textContent = '📌 Open Board';
-    link.style.display = 'block';
-    empty.style.display = 'none';
-  } else if (url) {
-    link.href = 'https://' + url;
+  if (url) {
+    link.href = fullUrl(url);
     link.textContent = '📌 Open Board';
     link.style.display = 'block';
     empty.style.display = 'none';
@@ -143,6 +142,28 @@ function renderPin(url) {
     link.style.display = 'none';
     empty.style.display = 'block';
   }
+}
+
+function buildPinEmbed(url) {
+  const embed = $('pinEmbed');
+  embed.innerHTML = '';
+  if (!url) return;
+  // Looks like a board: pinterest.com/<user>/<board>/
+  const isBoard = /pinterest\.[a-z.]+\/[^/]+\/[^/]+/i.test(fullUrl(url));
+  if (!isBoard) return;
+  const a = document.createElement('a');
+  a.setAttribute('data-pin-do', 'embedBoard');
+  a.setAttribute('data-pin-board-width', '180');
+  a.setAttribute('data-pin-scale-height', '160');
+  a.setAttribute('data-pin-scale-width', '60');
+  a.href = fullUrl(url);
+  embed.appendChild(a);
+  if (window.PinUtils && window.PinUtils.build) window.PinUtils.build();
+}
+
+function renderPin(url) {
+  updatePinLink(url);
+  buildPinEmbed(url);
 }
 
 // ---------- Add task ----------
@@ -171,10 +192,14 @@ $('goals').oninput = () => {
   const qk = quarterKey(keyToDate(viewKey));
   state.goals[qk] = $('goals').value; save();
 };
+let pinDebounce;
 $('pinUrl').oninput = () => {
-  state.pins[viewKey] = $('pinUrl').value.trim();
+  const v = $('pinUrl').value.trim();
+  state.pins[viewKey] = v;
   save();
-  renderPin(state.pins[viewKey]);
+  updatePinLink(v);
+  clearTimeout(pinDebounce);
+  pinDebounce = setTimeout(() => buildPinEmbed(v), 700);
 };
 
 // ---------- Navigation ----------

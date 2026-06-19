@@ -181,10 +181,16 @@
     .goals:focus { outline: none; }
     .goals::placeholder { color: var(--muted); }
 
+    .pin-embed {
+      margin-bottom: 10px; overflow: auto; max-height: 380px;
+      border-radius: 10px;
+    }
+    .pin-embed:empty { margin: 0; }
+    .pin-embed span { max-width: 100%; }
     .pin-link {
       display: block; text-decoration: none; color: var(--ink);
       background: var(--panel-2); border-radius: 12px;
-      padding: 14px; text-align: center; font-size: 13px; font-weight: 600;
+      padding: 12px; text-align: center; font-size: 13px; font-weight: 600;
       margin-bottom: 10px; word-break: break-word;
     }
     .pin-empty { color: var(--muted); font-size: 13px; line-height: 1.5; flex: 1; }
@@ -238,6 +244,7 @@
       </div>
       <div class="panel">
         <h2>Pinterest Board</h2>
+        <div class="pin-embed" id="pinEmbed"></div>
         <a class="pin-link" id="pinLink" target="_blank" rel="noopener" style="display:none;"></a>
         <div class="pin-empty" id="pinEmpty">Paste your board link below 📌</div>
         <input class="pin-url" id="pinUrl" placeholder="pinterest.com/…" inputmode="url" />
@@ -251,6 +258,7 @@
     <button id="nextBtn">Next Week ›</button>
   </nav>
 
+  <script async defer src="https://assets.pinterest.com/js/pinit.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
