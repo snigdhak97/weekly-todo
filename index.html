@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Weekly" />
+  <meta name="theme-color" content="#f7f5f2" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icon-180.png" />
+  <title>Weekly</title>
+  <style>
+    :root {
+      --bg: #f7f5f2;
+      --panel: #e8e4df;
+      --panel-2: #ded9d2;
+      --ink: #2b2722;
+      --muted: #8a8276;
+      --line: #d8d2c8;
+      --accent: #2b2722;
+      --done: #b3aa9c;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overscroll-behavior-y: contain;
+    }
+    body {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: env(safe-area-inset-top) 18px calc(env(safe-area-inset-bottom) + 8px);
+    }
+    .scroll {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 16px;
+    }
+
+    /* Header / Title */
+    header {
+      background: var(--panel);
+      border-radius: var(--radius);
+      padding: 26px 20px;
+      text-align: center;
+      margin: 18px 0 22px;
+    }
+    .eyebrow {
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .title {
+      font-size: 26px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      border: none;
+      background: transparent;
+      text-align: center;
+      width: 100%;
+      color: var(--ink);
+      font-family: inherit;
+      padding: 2px 0;
+    }
+    .title:focus { outline: none; }
+    .daterange {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+    .today-pill {
+      display: inline-block;
+      font-size: 10px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      background: var(--accent);
+      color: var(--bg);
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-top: 10px;
+    }
+
+    /* Tasks */
+    .tasks { list-style: none; margin: 0 0 8px; padding: 0; }
+    .task {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 11px 4px;
+    }
+    .checkbox {
+      flex: 0 0 auto;
+      width: 30px; height: 30px;
+      border-radius: 9px;
+      background: var(--panel);
+      border: 1.5px solid var(--line);
+      display: grid; place-items: center;
+      cursor: pointer;
+      transition: background .15s, border-color .15s;
+    }
+    .checkbox.checked {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+    .checkbox svg { width: 16px; height: 16px; opacity: 0; transition: opacity .15s; }
+    .checkbox.checked svg { opacity: 1; }
+    .task-text {
+      flex: 1;
+      font-size: 16px;
+      border: none; background: transparent;
+      color: var(--ink);
+      font-family: inherit;
+      padding: 4px 0;
+    }
+    .task-text:focus { outline: none; }
+    .task.done .task-text { color: var(--done); text-decoration: line-through; }
+    .task .del {
+      opacity: 0; flex: 0 0 auto;
+      border: none; background: transparent;
+      color: var(--muted); font-size: 20px;
+      padding: 4px 8px; cursor: pointer;
+      transition: opacity .15s;
+    }
+    .task:focus-within .del { opacity: 1; }
+    .rolled {
+      font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase;
+      color: var(--muted); background: var(--panel);
+      padding: 2px 6px; border-radius: 6px; flex: 0 0 auto;
+    }
+    .add-row {
+      display: flex; align-items: center; gap: 14px;
+      padding: 8px 4px; margin-bottom: 6px;
+    }
+    .add-row .plus {
+      width: 30px; height: 30px; border-radius: 9px;
+      border: 1.5px dashed var(--line); background: transparent;
+      color: var(--muted); font-size: 20px; line-height: 1;
+      display: grid; place-items: center; cursor: pointer;
+    }
+    .add-input {
+      flex: 1; font-size: 16px; border: none; background: transparent;
+      color: var(--ink); font-family: inherit; padding: 4px 0;
+    }
+    .add-input:focus { outline: none; }
+    .add-input::placeholder { color: var(--muted); }
+
+    /* Panels */
+    .panels {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 22px;
+    }
+    .panel {
+      background: var(--panel);
+      border-radius: var(--radius);
+      padding: 16px 14px;
+      min-height: 240px;
+      display: flex; flex-direction: column;
+    }
+    .panel h2 {
+      font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase;
+      color: var(--muted); margin: 0 0 12px; font-weight: 600;
+    }
+    .goals {
+      flex: 1; resize: none; border: none; background: transparent;
+      font-size: 14px; line-height: 1.5; color: var(--ink);
+      font-family: inherit; padding: 0;
+    }
+    .goals:focus { outline: none; }
+    .goals::placeholder { color: var(--muted); }
+
+    .pin-link {
+      display: block; text-decoration: none; color: var(--ink);
+      background: var(--panel-2); border-radius: 12px;
+      padding: 14px; text-align: center; font-size: 13px; font-weight: 600;
+      margin-bottom: 10px; word-break: break-word;
+    }
+    .pin-empty { color: var(--muted); font-size: 13px; line-height: 1.5; flex: 1; }
+    .pin-url {
+      width: 100%; border: none; background: var(--panel-2);
+      border-radius: 10px; padding: 10px; font-size: 12px;
+      color: var(--ink); font-family: inherit; margin-top: auto;
+    }
+    .pin-url:focus { outline: none; }
+    .pin-url::placeholder { color: var(--muted); }
+
+    /* Bottom nav */
+    nav {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 10px;
+      padding-top: 12px;
+    }
+    nav button {
+      background: var(--panel);
+      border: none; border-radius: 12px;
+      padding: 14px 6px;
+      font-size: 12px; font-weight: 600; letter-spacing: 0.04em;
+      color: var(--ink); cursor: pointer;
+      font-family: inherit;
+      transition: background .12s;
+    }
+    nav button:active { background: var(--panel-2); }
+    nav button.current { background: var(--accent); color: var(--bg); }
+  </style>
+</head>
+<body>
+  <div class="scroll">
+    <header>
+      <div class="eyebrow">Weekly To-Do</div>
+      <input class="title" id="title" placeholder="Title" />
+      <div class="daterange" id="daterange"></div>
+      <div id="todayPill"></div>
+    </header>
+
+    <ul class="tasks" id="tasks"></ul>
+    <div class="add-row">
+      <button class="plus" id="addBtn" aria-label="Add task">+</button>
+      <input class="add-input" id="addInput" placeholder="Add a task…" />
+    </div>
+
+    <div class="panels">
+      <div class="panel">
+        <h2 id="goalsLabel">Quarterly Goals</h2>
+        <textarea class="goals" id="goals" placeholder="What do you want this quarter?"></textarea>
+      </div>
+      <div class="panel">
+        <h2>Pinterest Board</h2>
+        <a class="pin-link" id="pinLink" target="_blank" rel="noopener" style="display:none;"></a>
+        <div class="pin-empty" id="pinEmpty">Paste your board link below 📌</div>
+        <input class="pin-url" id="pinUrl" placeholder="pinterest.com/…" inputmode="url" />
+      </div>
+    </div>
+  </div>
+
+  <nav>
+    <button id="prevBtn">‹ Last Week</button>
+    <button id="thisBtn">This Week</button>
+    <button id="nextBtn">Next Week ›</button>
+  </nav>
+
+  <script src="app.js"></script>
+</body>
+</html>
